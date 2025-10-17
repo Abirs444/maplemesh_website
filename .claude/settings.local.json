@@ -12,7 +12,9 @@
       "Bash(node:*)",
       "Bash(git init:*)",
       "Bash(git remote add:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nAdd MapleMesh AutoService landing page with single-page registration forms\n\n- Implemented responsive landing page with hero, features, testimonials sections\n- Created single-page scrollable registration modals for customers and technicians\n- Added compact form styling with custom orange scrollbar\n- Included form validation for both registration types\n- All sections animate on scroll with drop-bounce effects\n- Mobile-friendly design with hamburger menu\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git push:*)"
     ],
     "deny": [],
     "ask": []
