@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:gracethemesdemo.com)",
+      "WebFetch(domain:saas-whitespace-figma-template-zq16.vercel.app)",
+      "Bash(dir \"C:\\Projects\\MapleMesh\")",
+      "Read(//c/Projects/MapleMesh/**)",
+      "Bash(dir:*)",
+      "Bash(cat:*)",
+      "Bash(python -m http.server:*)",
+      "Bash(curl:*)",
+      "Bash(node:*)",
+      "Bash(git init:*)",
+      "Bash(git remote add:*)",
+      "Bash(git add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
