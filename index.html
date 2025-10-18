@@ -406,35 +406,45 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="cust_vehicle_make">Vehicle Make *</label>
-                            <select id="cust_vehicle_make" name="vehicle_make" required>
-                                <option value="">Select Make</option>
-                            </select>
+                            <input type="text" id="cust_vehicle_make" name="vehicle_make" placeholder="e.g., Toyota, Honda, Ford" required>
                         </div>
                         <div class="form-group">
                             <label for="cust_vehicle_model">Vehicle Model *</label>
-                            <select id="cust_vehicle_model" name="vehicle_model" required>
-                                <option value="">Select Model</option>
-                            </select>
+                            <input type="text" id="cust_vehicle_model" name="vehicle_model" placeholder="e.g., Camry, Civic, F-150" required>
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
                             <label for="cust_vehicle_year">Vehicle Year *</label>
-                            <select id="cust_vehicle_year" name="vehicle_year" required>
-                                <option value="">Select Year</option>
-                            </select>
+                            <input type="number" id="cust_vehicle_year" name="vehicle_year" placeholder="e.g., 2020" min="1900" max="2030" required>
                         </div>
                         <div class="form-group">
                             <label for="cust_vehicle_color">Vehicle Color *</label>
-                            <select id="cust_vehicle_color" name="vehicle_color" required>
-                                <option value="">Select Color</option>
-                            </select>
+                            <input type="text" id="cust_vehicle_color" name="vehicle_color" placeholder="e.g., Black, White, Blue" required>
                         </div>
                     </div>
                     <div class="form-group">
                         <label for="cust_vehicle_desc">Vehicle Description *</label>
-                        <textarea id="cust_vehicle_desc" name="vehicle_description" rows="2" maxlength="200" required></textarea>
+                        <textarea id="cust_vehicle_desc" name="vehicle_description" rows="2" maxlength="200" placeholder="Brief description of your vehicle" required></textarea>
                         <span class="field-hint">Max 200 characters</span>
+                    </div>
+                </div>
+
+                <!-- Service Required -->
+                <div class="form-section">
+                    <h3>Service Required</h3>
+                    <div class="form-group">
+                        <label for="cust_service_required">What service do you need? *</label>
+                        <select id="cust_service_required" name="service_required" required>
+                            <option value="">Select Service</option>
+                            <option value="Tire Change">Tire Change</option>
+                            <option value="Other Service">Other Service</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cust_referral">Referral Code</label>
+                        <input type="text" id="cust_referral" name="referral" placeholder="Enter referral code if you have one">
+                        <span class="field-hint">Have a referral code? Enter it here to get special benefits!</span>
                     </div>
                 </div>
 
@@ -635,6 +645,16 @@
                     <button type="submit" class="btn btn-primary btn-block">Complete Registration</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Congratulations Popup -->
+    <div id="congratsPopup" class="congrats-popup">
+        <div class="congrats-popup-content">
+            <span class="congrats-close" id="closeCongratsPopup">&times;</span>
+            <div class="congrats-icon">🎉</div>
+            <h2>Congratulations! You're In!</h2>
+            <p id="congratsMessage"></p>
         </div>
     </div>
 
