@@ -1,0 +1,18 @@
+{
+  "name": "maplemesh-autoservice",
+  "version": "1.0.0",
+  "description": "MapleMesh AutoService - Connect with trusted car technicians",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["auto", "service", "technician", "car"],
+  "author": "MapleMesh AutoService Inc.",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=14.x"
+  }
+}
