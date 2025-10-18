@@ -746,6 +746,37 @@ p {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    background: var(--white) !important;
+    color: var(--primary-color) !important;
+    border: 2px solid var(--white);
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.cta-buttons .btn:hover {
+    transform: translateY(10px);
+    box-shadow: 0 15px 30px rgba(255, 255, 255, 0.3), 0 0 20px rgba(255, 255, 255, 0.4);
+    background: var(--white) !important;
+    animation: bounceEffect 0.6s ease;
+}
+
+@keyframes bounceEffect {
+    0% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(12px);
+    }
+    60% {
+        transform: translateY(8px);
+    }
+    80% {
+        transform: translateY(11px);
+    }
+    100% {
+        transform: translateY(10px);
+    }
 }
 
 .btn-icon {
@@ -1206,6 +1237,142 @@ p {
 .review-value {
     color: var(--text-gray);
     text-align: right;
+}
+
+/* Loading Spinner */
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--white);
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Button Loading State */
+.btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* Form Input Error State */
+input.error,
+select.error,
+textarea.error {
+    border-color: #f44336 !important;
+    animation: shake-input 0.3s ease;
+}
+
+@keyframes shake-input {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Success State for Inputs */
+input.success,
+select.success,
+textarea.success {
+    border-color: #4CAF50 !important;
+}
+
+/* Enhanced Field Hints */
+.field-hint {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-gray);
+    margin-top: 0.25rem;
+    transition: color 0.3s ease;
+}
+
+.field-hint.error {
+    color: #f44336;
+    font-weight: 500;
+}
+
+.field-hint.success {
+    color: #4CAF50;
+    font-weight: 500;
+}
+
+/* Form Submission Overlay */
+.form-submitting {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+/* Congratulations Popup */
+.congrats-popup {
+    display: none;
+    position: fixed;
+    z-index: 10001;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(3px);
+    animation: fadeIn 0.3s ease;
+}
+
+.congrats-popup.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.congrats-popup-content {
+    background-color: var(--white);
+    padding: 2.5rem 2rem;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    animation: slideUp 0.4s ease;
+    text-align: center;
+}
+
+.congrats-close {
+    color: var(--text-gray);
+    position: absolute;
+    right: 1.5rem;
+    top: 1.5rem;
+    font-size: 2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.3s;
+    line-height: 1;
+}
+
+.congrats-close:hover {
+    color: var(--primary-color);
+}
+
+.congrats-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.congrats-popup-content h2 {
+    color: var(--text-dark);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.congrats-popup-content p {
+    color: var(--text-gray);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 0;
 }
 
 /* Mobile Responsive for Modals */

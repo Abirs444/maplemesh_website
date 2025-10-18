@@ -268,6 +268,72 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         console.error('Technician location dropdowns not found');
     }
+
+    // ========== REAL-TIME EMAIL VALIDATION ==========
+
+    // Customer email validation
+    const custEmailInput = document.getElementById('cust_email');
+    const custEmailHint = document.getElementById('email_hint');
+
+    if (custEmailInput && custEmailHint) {
+        const checkCustomerEmail = debounce(async (email) => {
+            if (email && isValidEmail(email)) {
+                const exists = await checkEmailExists(email, 'customer');
+                if (exists) {
+                    custEmailInput.style.borderColor = '#f44336';
+                    custEmailHint.textContent = '❌ This email is already registered';
+                    custEmailHint.style.color = '#f44336';
+                } else {
+                    custEmailInput.style.borderColor = '#4CAF50';
+                    custEmailHint.textContent = '✓ Email available';
+                    custEmailHint.style.color = '#4CAF50';
+                }
+            } else if (email) {
+                custEmailInput.style.borderColor = '#f44336';
+                custEmailHint.textContent = 'Please enter a valid email';
+                custEmailHint.style.color = '#f44336';
+            } else {
+                custEmailInput.style.borderColor = '';
+                custEmailHint.textContent = '';
+            }
+        }, 500);
+
+        custEmailInput.addEventListener('input', (e) => {
+            checkCustomerEmail(e.target.value);
+        });
+    }
+
+    // Technician email validation
+    const techEmailInput = document.getElementById('tech_email');
+    const techEmailHint = document.getElementById('tech_email_hint');
+
+    if (techEmailInput && techEmailHint) {
+        const checkTechnicianEmail = debounce(async (email) => {
+            if (email && isValidEmail(email)) {
+                const exists = await checkEmailExists(email, 'technician');
+                if (exists) {
+                    techEmailInput.style.borderColor = '#f44336';
+                    techEmailHint.textContent = '❌ This email is already registered';
+                    techEmailHint.style.color = '#f44336';
+                } else {
+                    techEmailInput.style.borderColor = '#4CAF50';
+                    techEmailHint.textContent = '✓ Email available';
+                    techEmailHint.style.color = '#4CAF50';
+                }
+            } else if (email) {
+                techEmailInput.style.borderColor = '#f44336';
+                techEmailHint.textContent = 'Please enter a valid email';
+                techEmailHint.style.color = '#f44336';
+            } else {
+                techEmailInput.style.borderColor = '';
+                techEmailHint.textContent = '';
+            }
+        }, 500);
+
+        techEmailInput.addEventListener('input', (e) => {
+            checkTechnicianEmail(e.target.value);
+        });
+    }
 });
 
 // Add active state to navigation links based on scroll position
@@ -304,7 +370,7 @@ console.log('MapleMesh AutoService website loaded successfully!');
 
 // ========== GOOGLE APPS SCRIPT CONFIGURATION ==========
 
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxQWqbimq0oTigG_BYP_DAalDZqyefXeKCmv5iBpAU3-s-TVdVFVD1F7dRol8pWiKOq/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQ3nTLTU0CpZrInpnJ0hIjG7IQQrVgNPVe_IatGH6j16-jj0HXSHYRP2QYo8DtPK8O/exec';
 
 // ========== REGISTRATION MODAL FUNCTIONALITY ==========
 
@@ -434,6 +500,48 @@ function isValidEmail(email) {
     return emailRegex.test(email);
 }
 
+// Check if email already exists in Google Sheets
+async function checkEmailExists(email, formType) {
+    try {
+        console.log('Checking email:', email, 'for form type:', formType);
+
+        const payload = {
+            action: 'check_email',
+            email: email,
+            form_type: formType
+        };
+
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'text/plain;charset=utf-8',
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        console.log('Email check response:', data);
+
+        return data.exists;
+    } catch (error) {
+        console.error('Email check error:', error);
+        return false;
+    }
+}
+
+// Debounce function for email checking
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
 // Enhanced phone validation (supports various formats)
 function isValidPhone(phone) {
     const phoneRegex = /^[\d\s\-\(\)\+]+$/;
@@ -456,7 +564,7 @@ function validatePasswordStrength(password) {
 
 // ========== FORM VALIDATION ==========
 
-function validateCustomerForm() {
+async function validateCustomerForm() {
     const inputs = customerForm.querySelectorAll('input[required], select[required], textarea[required]');
     let isValid = true;
     let errorMessages = [];
@@ -476,6 +584,14 @@ function validateCustomerForm() {
         document.getElementById('cust_email').style.borderColor = '#f44336';
         errorMessages.push('Please enter a valid email address');
         isValid = false;
+    } else if (email) {
+        // Check if email already exists
+        const emailExists = await checkEmailExists(email, 'customer');
+        if (emailExists) {
+            document.getElementById('cust_email').style.borderColor = '#f44336';
+            errorMessages.push('This email is already registered');
+            isValid = false;
+        }
     }
 
     // Phone validation
@@ -518,7 +634,7 @@ function validateCustomerForm() {
     return isValid;
 }
 
-function validateTechnicianForm() {
+async function validateTechnicianForm() {
     const inputs = technicianForm.querySelectorAll('input[required]:not([type="radio"]):not([type="checkbox"]), select[required], textarea[required]');
     let isValid = true;
     let errorMessages = [];
@@ -538,6 +654,14 @@ function validateTechnicianForm() {
         document.getElementById('tech_email').style.borderColor = '#f44336';
         errorMessages.push('Please enter a valid email address');
         isValid = false;
+    } else if (email) {
+        // Check if email already exists
+        const emailExists = await checkEmailExists(email, 'technician');
+        if (emailExists) {
+            document.getElementById('tech_email').style.borderColor = '#f44336';
+            errorMessages.push('This email is already registered');
+            isValid = false;
+        }
     }
 
     // Phone validation
@@ -652,7 +776,7 @@ customerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     // Validate form
-    if (!validateCustomerForm()) {
+    if (!(await validateCustomerForm())) {
         return;
     }
 
@@ -703,7 +827,7 @@ technicianForm.addEventListener('submit', async (e) => {
     }
 
     // Validate form
-    if (!validateTechnicianForm()) {
+    if (!(await validateTechnicianForm())) {
         return;
     }
 
