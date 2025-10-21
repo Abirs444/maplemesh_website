@@ -1,0 +1,402 @@
+/**
+ * ========================================
+ * MAPLEMESH AUTOSERVICE - GOOGLE APPS SCRIPT
+ * ========================================
+ *
+ * Handles customer and technician registration form submissions
+ * Stores data in Google Sheets with auto-generated user IDs
+ *
+ * Last Updated: October 18, 2025
+ */
+
+// ========== EMAIL CHECK HANDLER ==========
+
+function doGet(e) {
+  try {
+    var email = e.parameter.email;
+    var formType = e.parameter.form_type;
+
+    if (!email || !formType) {
+      var output = ContentService.createTextOutput(JSON.stringify({
+        'exists': false
+      }));
+      output.setMimeType(ContentService.MimeType.JSON);
+      return output;
+    }
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetName = formType === 'customer' ? 'Customer' : 'Technician';
+    var sheet = ss.getSheetByName(sheetName);
+
+    if (!sheet) {
+      var output = ContentService.createTextOutput(JSON.stringify({
+        'exists': false
+      }));
+      output.setMimeType(ContentService.MimeType.JSON);
+      return output;
+    }
+
+    // Get all data from the sheet
+    var data = sheet.getDataRange().getValues();
+    var emailExists = false;
+
+    // Find the email column index from headers
+    var headers = data[0];
+    var emailColumnIndex = -1;
+
+    for (var h = 0; h < headers.length; h++) {
+      if (headers[h] === 'email') {
+        emailColumnIndex = h;
+        break;
+      }
+    }
+
+    if (emailColumnIndex === -1) {
+      var output = ContentService.createTextOutput(JSON.stringify({
+        'exists': false,
+        'error': 'Email column not found'
+      }));
+      output.setMimeType(ContentService.MimeType.JSON);
+      return output;
+    }
+
+    // Skip header row, start from row 1
+    for (var i = 1; i < data.length; i++) {
+      var cellValue = data[i][emailColumnIndex];
+      if (cellValue && cellValue.toString().trim().toLowerCase() === email.trim().toLowerCase()) {
+        emailExists = true;
+        break;
+      }
+    }
+
+    var output = ContentService.createTextOutput(JSON.stringify({
+      'exists': emailExists
+    }));
+    output.setMimeType(ContentService.MimeType.JSON);
+    return output;
+
+  } catch(error) {
+    var output = ContentService.createTextOutput(JSON.stringify({
+      'exists': false,
+      'error': error.toString()
+    }));
+    output.setMimeType(ContentService.MimeType.JSON);
+    return output;
+  }
+}
+
+// ========== MAIN FORM SUBMISSION HANDLER ==========
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+
+    // Handle email check requests
+    if (data.action === 'check_email') {
+      return checkEmailInSheet(data.email, data.form_type);
+    }
+
+    // Handle username check requests - ADDED
+    if (data.action === 'check_username') {
+      return checkUsernameInSheet(data.username, data.form_type);
+    }
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // Determine which sheet to use based on form_type parameter
+    var sheetName = data.form_type === 'customer' ? 'Customer' : 'Technician';
+    var sheet = ss.getSheetByName(sheetName);
+
+    if (!sheet) {
+      throw new Error('Sheet not found: ' + sheetName);
+    }
+
+    // Generate user_id (firstname + 5 random digits)
+    var userId = generateUserId(data.first_name);
+
+    // Get headers from first row
+    var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+
+    // Build row data matching headers
+    var row = [];
+    headers.forEach(function(header) {
+      if (header === 'Timestamp') {
+        row.push(new Date());
+      } else if (header === 'user_id') {
+        row.push(userId);
+      } else if (header === 'areas_of_expertise' && Array.isArray(data[header])) {
+        row.push(data[header].join(', '));
+      } else {
+        row.push(data[header] || '');
+      }
+    });
+
+    // Append the row
+    sheet.appendRow(row);
+
+    return ContentService.createTextOutput(JSON.stringify({
+      'result': 'success',
+      'row': sheet.getLastRow(),
+      'sheet': sheetName,
+      'user_id': userId
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch(error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      'result': 'error',
+      'error': error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// ========== EMAIL CHECK HELPER ==========
+
+function checkEmailInSheet(email, formType) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetName = formType === 'customer' ? 'Customer' : 'Technician';
+    var sheet = ss.getSheetByName(sheetName);
+
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({
+        'exists': false
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var data = sheet.getDataRange().getValues();
+    var emailExists = false;
+
+    // Find email column
+    var headers = data[0];
+    var emailColumnIndex = -1;
+
+    for (var h = 0; h < headers.length; h++) {
+      if (headers[h] === 'email') {
+        emailColumnIndex = h;
+        break;
+      }
+    }
+
+    if (emailColumnIndex === -1) {
+      return ContentService.createTextOutput(JSON.stringify({
+        'exists': false
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Check if email exists
+    for (var i = 1; i < data.length; i++) {
+      var cellValue = data[i][emailColumnIndex];
+      if (cellValue && cellValue.toString().trim().toLowerCase() === email.trim().toLowerCase()) {
+        emailExists = true;
+        break;
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      'exists': emailExists
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch(error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      'exists': false,
+      'error': error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// ========== USERNAME CHECK HELPER - ADDED ==========
+
+function checkUsernameInSheet(username, formType) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetName = formType === 'customer' ? 'Customer' : 'Technician';
+    var sheet = ss.getSheetByName(sheetName);
+
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({
+        'exists': false
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var data = sheet.getDataRange().getValues();
+    var usernameExists = false;
+
+    // Find username column
+    var headers = data[0];
+    var usernameColumnIndex = -1;
+
+    for (var h = 0; h < headers.length; h++) {
+      if (headers[h] === 'username') {
+        usernameColumnIndex = h;
+        break;
+      }
+    }
+
+    if (usernameColumnIndex === -1) {
+      return ContentService.createTextOutput(JSON.stringify({
+        'exists': false
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Check if username exists (case-insensitive)
+    for (var i = 1; i < data.length; i++) {
+      var cellValue = data[i][usernameColumnIndex];
+      if (cellValue && cellValue.toString().trim().toLowerCase() === username.trim().toLowerCase()) {
+        usernameExists = true;
+        break;
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      'exists': usernameExists
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch(error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      'exists': false,
+      'error': error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// ========== USER ID GENERATOR ==========
+
+function generateUserId(firstName) {
+  var cleanFirstName = firstName.toLowerCase().replace(/[^a-z0-9]/g, '');
+  var randomDigits = '';
+  for (var i = 0; i < 5; i++) {
+    randomDigits += Math.floor(Math.random() * 10);
+  }
+  var userId = cleanFirstName + randomDigits;
+  return userId;
+}
+
+// ========== HEADER SETUP FUNCTION ==========
+
+function setupHeaders() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  var customerHeaders = [
+    'Timestamp',
+    'user_id',
+    'first_name',
+    'last_name',
+    'username',
+    'email',
+    'password',
+    'phone',
+    'dob',
+    'address_line_1',
+    'address_line_2',
+    'country',
+    'province',
+    'city',
+    'postal_code',
+    'vehicle_make',
+    'vehicle_model',
+    'vehicle_year',
+    'vehicle_color',
+    'vehicle_description',
+    'service_required',
+    'referral'
+  ];
+
+  var technicianHeaders = [
+    'Timestamp',
+    'user_id',
+    'first_name',
+    'last_name',
+    'username',
+    'email',
+    'password',
+    'phone',
+    'dob',
+    'business_name',
+    'years_experience',
+    'business_address',
+    'country',
+    'province',
+    'city',
+    'postal_code',
+    'is_certified',
+    'certification_number',
+    'certification_authority',
+    'certification_expiry',
+    'areas_of_expertise'
+  ];
+
+  setupSheetHeaders(ss, 'Customer', customerHeaders);
+  setupSheetHeaders(ss, 'Technician', technicianHeaders);
+
+  Logger.log('✅ Headers setup complete!');
+  SpreadsheetApp.getUi().alert('✅ Headers updated successfully!');
+}
+
+function setupSheetHeaders(spreadsheet, sheetName, headers) {
+  var sheet = spreadsheet.getSheetByName(sheetName);
+
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(sheetName);
+  }
+
+  var existingHeaders = [];
+  if (sheet.getLastRow() >= 1) {
+    existingHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  }
+
+  var headersMatch = true;
+  if (existingHeaders.length !== headers.length) {
+    headersMatch = false;
+  } else {
+    for (var i = 0; i < headers.length; i++) {
+      if (existingHeaders[i] !== headers[i]) {
+        headersMatch = false;
+        break;
+      }
+    }
+  }
+
+  if (!headersMatch) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    var headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setFontWeight('bold');
+    headerRange.setBackground('#FF6B35');
+    headerRange.setFontColor('#FFFFFF');
+    headerRange.setHorizontalAlignment('center');
+
+    for (var col = 1; col <= headers.length; col++) {
+      sheet.autoResizeColumn(col);
+    }
+
+    sheet.setFrozenRows(1);
+  }
+}
+
+// ========== VERIFICATION FUNCTION ==========
+
+function verifyHeaders() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var customerSheet = ss.getSheetByName('Customer');
+  var technicianSheet = ss.getSheetByName('Technician');
+
+  var message = '';
+
+  if (customerSheet) {
+    var customerHeaders = customerSheet.getRange(1, 1, 1, customerSheet.getLastColumn()).getValues()[0];
+    message += 'Customer Sheet Headers (' + customerHeaders.length + '):\n';
+    message += customerHeaders.join(', ') + '\n\n';
+  } else {
+    message += '❌ Customer sheet not found!\n\n';
+  }
+
+  if (technicianSheet) {
+    var technicianHeaders = technicianSheet.getRange(1, 1, 1, technicianSheet.getLastColumn()).getValues()[0];
+    message += 'Technician Sheet Headers (' + technicianHeaders.length + '):\n';
+    message += technicianHeaders.join(', ');
+  } else {
+    message += '❌ Technician sheet not found!';
+  }
+
+  Logger.log(message);
+  SpreadsheetApp.getUi().alert('Header Verification:\n\n' + message);
+}
